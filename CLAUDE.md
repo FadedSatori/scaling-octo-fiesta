@@ -79,7 +79,7 @@ manifest/gradle patcher inside `apply-overlay.sh` is Python).
 
 ```powershell
 # elevated PowerShell:
-irm https://raw.githubusercontent.com/fadedsatori/scaling-octo-fiesta/main/scripts/bootstrap-windows.ps1 | iex
+irm https://raw.githubusercontent.com/fadedsatori/scaling-octo-fiesta/HEAD/scripts/bootstrap-windows.ps1 | iex
 ```
 
 Installs Tailscale, Ollama, Python 3.12, Git, NSSM (and on G14:
