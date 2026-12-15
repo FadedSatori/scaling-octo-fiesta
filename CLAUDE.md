@@ -92,6 +92,9 @@ Other scripts:
 - `scripts/propagate.ps1` — commits configs + publishes
   `hermes.events.config_changed` on NATS so other devices `git pull` and
   reload.
+- `scripts/backup-repos.ps1` — daily mirror + dated bundle snapshots of
+  every FadedSatori repo to local disk (`-Register` adds the scheduled
+  task). See `docs/backups.md`.
 
 ### CI
 
