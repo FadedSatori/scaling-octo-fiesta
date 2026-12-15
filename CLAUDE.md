@@ -79,7 +79,7 @@ manifest/gradle patcher inside `apply-overlay.sh` is Python).
 
 ```powershell
 # elevated PowerShell:
-irm https://raw.githubusercontent.com/fadedsatori/scaling-octo-fiesta/main/scripts/bootstrap-windows.ps1 | iex
+irm https://raw.githubusercontent.com/fadedsatori/scaling-octo-fiesta/HEAD/scripts/bootstrap-windows.ps1 | iex
 ```
 
 Installs Tailscale, Ollama, Python 3.12, Git, NSSM (and on G14:
@@ -92,6 +92,9 @@ Other scripts:
 - `scripts/propagate.ps1` — commits configs + publishes
   `hermes.events.config_changed` on NATS so other devices `git pull` and
   reload.
+- `scripts/backup-repos.ps1` — daily mirror + dated bundle snapshots of
+  every FadedSatori repo to local disk (`-Register` adds the scheduled
+  task). See `docs/backups.md`.
 
 ### CI
 
@@ -248,3 +251,11 @@ manifest patcher or route fs ops through Shizuku.
   into the manifest.
 - **NATS subjects are flat strings, not topic patterns.** Subscribers
   use exact-match for `hermes.req.<device>`.
+
+## Persistence (applies to every session)
+
+- This GitHub repo is the only store of record. Nothing lives in a Claude session, scratchpad, `/tmp`, or a chat reply. Anything not committed and pushed is treated as lost.
+- Before ending a session or reporting work done: commit, push, then confirm with `git ls-remote origin <branch>` that the remote head equals local `HEAD`.
+- Documents, notes, research, exports and generated artifacts go into the repo in the folder where they belong. If a hosted copy also exists (Artifact, Notion, Drive), the repo copy is canonical.
+- `claude/*` and `ccr-*` branches are staging, not storage. Open a PR for them, and tell the owner what is still unmerged.
+- Never commit secrets. Keep keys in `.env` (gitignored) or the owner's secret store.

@@ -20,7 +20,7 @@
   Where to clone the repo and place the venv. Default: %LOCALAPPDATA%\Hermes.
 
 .EXAMPLE
-  irm https://raw.githubusercontent.com/fadedsatori/scaling-octo-fiesta/main/scripts/bootstrap-windows.ps1 | iex
+  irm https://raw.githubusercontent.com/fadedsatori/scaling-octo-fiesta/HEAD/scripts/bootstrap-windows.ps1 | iex
 #>
 
 [CmdletBinding()]

@@ -5,7 +5,7 @@
 From an elevated PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/fadedsatori/scaling-octo-fiesta/main/scripts/bootstrap-windows.ps1 | iex
+irm https://raw.githubusercontent.com/fadedsatori/scaling-octo-fiesta/HEAD/scripts/bootstrap-windows.ps1 | iex
 ```
 
 This installs Tailscale, Ollama, Python 3.12, Git, NSSM, then clones the
