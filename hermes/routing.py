@@ -138,11 +138,37 @@ class NatsRouter:
             log.error("config_changed: service restart failed: %s", exc)
 
 
+async def _quiet_error_cb(exc: Exception) -> None:
+    # nats-py logs a full traceback per failed attempt by default; callers
+    # log one concise line on failure instead.
+    pass
+
+
+async def connect_once(url: str) -> nats.NATS:
+    """Connect for a one-shot publish, failing in ~2s if NATS is unreachable.
+
+    nats.connect's defaults retry for ~2 minutes against a dead server, and
+    max_reconnect_attempts=0 means retry forever, so 1 is the smallest bound.
+    """
+    return await nats.connect(
+        url,
+        connect_timeout=2,
+        max_reconnect_attempts=1,
+        error_cb=_quiet_error_cb,
+    )
+
+
 async def _publish(args: argparse.Namespace) -> int:
-    nc = await nats.connect(args.nats)
-    await nc.publish(args.subject, args.payload.encode())
-    await nc.flush()
-    await nc.close()
+    try:
+        nc = await connect_once(args.nats)
+        try:
+            await nc.publish(args.subject, args.payload.encode())
+            await nc.flush()
+        finally:
+            await nc.close()
+    except Exception as exc:  # noqa: BLE001 — nats raises non-OSError types (e.g. NoServersError)
+        print(f"publish to {args.nats} failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

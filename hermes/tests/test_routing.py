@@ -203,3 +203,34 @@ class TestNatsRouterInit:
     def test_no_cfg_default(self):
         router = _make_router()
         assert router._cfg is None
+
+
+class TestPublishCli:
+    async def test_connect_once_bounds_retries(self):
+        import hermes.routing as routing
+        with patch.object(routing.nats, "connect", new_callable=AsyncMock) as connect:
+            await routing.connect_once("nats://x:4222")
+        kwargs = connect.call_args.kwargs
+        # 0 would mean retry forever; the default (60) retries for ~2 minutes.
+        assert kwargs["max_reconnect_attempts"] == 1
+        assert kwargs["connect_timeout"] == 2
+
+    def test_main_publishes_and_exits_zero(self):
+        import hermes.routing as routing
+        nc = MagicMock(publish=AsyncMock(), flush=AsyncMock(), close=AsyncMock())
+        with patch.object(routing, "connect_once", new_callable=AsyncMock, return_value=nc):
+            rc = routing.main(["publish", "--nats", "nats://x:4222",
+                               "--subject", "hermes.events.config_changed",
+                               "--payload", '{"by":"t"}'])
+        assert rc == 0
+        nc.publish.assert_awaited_once_with("hermes.events.config_changed", b'{"by":"t"}')
+        nc.close.assert_awaited_once()
+
+    def test_main_nats_down_exits_one_with_message(self, capsys):
+        import hermes.routing as routing
+        from nats.errors import NoServersError
+        with patch.object(routing, "connect_once", new_callable=AsyncMock,
+                          side_effect=NoServersError()):
+            rc = routing.main(["publish", "--nats", "nats://x:4222", "--subject", "s"])
+        assert rc == 1
+        assert "NoServersError" in capsys.readouterr().err

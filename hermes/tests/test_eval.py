@@ -89,19 +89,19 @@ class TestMaybePromote:
 class TestPublishPromotion:
     async def test_publishes_json_to_subject_and_closes(self):
         nc = MagicMock(publish=AsyncMock(), flush=AsyncMock(), close=AsyncMock())
-        with patch.object(ev.nats, "connect", new_callable=AsyncMock, return_value=nc):
+        with patch.object(ev, "connect_once", new_callable=AsyncMock, return_value=nc):
             assert await ev.publish_promotion("nats://x:4222", {"model": "m"}) is True
         nc.publish.assert_awaited_once_with(ev.PROMOTED_SUBJECT, b'{"model": "m"}')
         nc.close.assert_awaited_once()
 
     async def test_nats_down_returns_false(self):
         # NoServersError is not an OSError — this must not escape.
-        with patch.object(ev.nats, "connect", new_callable=AsyncMock,
+        with patch.object(ev, "connect_once", new_callable=AsyncMock,
                           side_effect=NoServersError()):
             assert await ev.publish_promotion("nats://x:4222", {}) is False
 
     async def test_publish_failure_still_closes_connection(self):
         nc = MagicMock(publish=AsyncMock(side_effect=RuntimeError("boom")), close=AsyncMock())
-        with patch.object(ev.nats, "connect", new_callable=AsyncMock, return_value=nc):
+        with patch.object(ev, "connect_once", new_callable=AsyncMock, return_value=nc):
             assert await ev.publish_promotion("nats://x:4222", {}) is False
         nc.close.assert_awaited_once()

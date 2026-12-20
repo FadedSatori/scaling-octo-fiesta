@@ -36,6 +36,10 @@ try {
         --nats $NatsUrl `
         --subject 'hermes.events.config_changed' `
         --payload "{`"by`": `"$env:COMPUTERNAME`", `"msg`": `"$Message`"}"
+    # ErrorActionPreference doesn't cover native exit codes in Windows PowerShell 5.1.
+    if ($LASTEXITCODE -ne 0) {
+        throw "Propagation event NOT sent (exit $LASTEXITCODE); config was pushed, other devices won't pull until the next event."
+    }
     Write-Host 'Propagation event sent.' -ForegroundColor Green
 } finally {
     Pop-Location
