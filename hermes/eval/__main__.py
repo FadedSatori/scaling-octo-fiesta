@@ -23,9 +23,9 @@ from pathlib import Path
 from typing import TypedDict
 
 import httpx
-import nats
 from hermes.daemon.__main__ import load_config
 from hermes.daemon.installer import wait_for_daemon
+from hermes.routing import connect_once
 
 log = logging.getLogger("hermes.eval")
 
@@ -99,22 +99,10 @@ def save_incumbent(path: Path, incumbent: Incumbent) -> None:
     os.replace(tmp, path)
 
 
-async def _quiet_error_cb(exc: Exception) -> None:
-    # nats-py logs a full traceback per failed attempt by default; the
-    # caller already logs one concise line on failure.
-    pass
-
-
 async def publish_promotion(nats_url: str, event: dict[str, object]) -> bool:
     """Publish a model_promoted event. Returns False (and logs) on any failure."""
     try:
-        # Default options retry for ~2 minutes when NATS is down; fail fast instead.
-        nc = await nats.connect(
-            nats_url,
-            connect_timeout=2,
-            max_reconnect_attempts=1,
-            error_cb=_quiet_error_cb,
-        )
+        nc = await connect_once(nats_url)
         try:
             await nc.publish(PROMOTED_SUBJECT, json.dumps(event).encode())
             await nc.flush()
